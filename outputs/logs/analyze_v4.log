@@ -1,0 +1,30 @@
+
+######## MATH ########
+1.7B 2K | n=500 1try 0.650 [0.613-0.686] | maj@4 0.671 | cov@4 0.736 | laptop s x1    10 x4    19 (x1.96; Kinetics x4.00)
+1.7B 4K | n=500 1try 0.745 [0.711-0.778] | maj@4 0.772 | cov@4 0.826 | laptop s x1    18 x4    38 (x2.15; Kinetics x4.00)
+1.7B 8K | n=500 1try 0.801 [0.769-0.833] | maj@4 0.827 | cov@4 0.878 | laptop s x1    29 x4    70 (x2.39; Kinetics x4.00)
+      level 1: n=43 1try@8K 0.930
+      level 2: n=90 1try@8K 0.908
+      level 3: n=105 1try@8K 0.907
+      level 4: n=128 1try@8K 0.803
+      level 5: n=134 1try@8K 0.603
+  4B 2K | n=500 1try 0.765 [0.731-0.796] | maj@4 0.796 | cov@4 0.846 | laptop s x1    22 x4    37 (x1.68; Kinetics x4.00)
+  4B 4K | n=500 1try 0.859 [0.831-0.884] | maj@4 0.877 | cov@4 0.926 | laptop s x1    38 x4    70 (x1.84; Kinetics x4.00)
+  4B 8K | n=500 1try 0.927 [0.908-0.947] | maj@4 0.941 | cov@4 0.954 | laptop s x1    56 x4   112 (x2.02; Kinetics x4.00)
+      level 1: n=43 1try@8K 0.965
+      level 2: n=90 1try@8K 0.989
+      level 3: n=105 1try@8K 0.981
+      level 4: n=128 1try@8K 0.932
+      level 5: n=134 1try@8K 0.826
+   cost model check math 1.7B: measured/predicted 1.13 (old calib 1.09); per-problem error with old calib 4.9%
+   cost model check math 4B: measured/predicted 1.19 (old calib 1.19); per-problem error with old calib 3.9%
+
+######## GPQA ########
+1.7B 2K | n=198 1try 0.288 [0.232-0.347] | maj@4 0.289 | cov@4 0.384 | laptop s x1    10 x4    20 (x1.98; Kinetics x4.00)
+1.7B 4K | n=198 1try 0.290 [0.236-0.350] | maj@4 0.295 | cov@4 0.399 | laptop s x1    22 x4    48 (x2.17; Kinetics x4.00)
+1.7B 8K | n=198 1try 0.327 [0.276-0.383] | maj@4 0.348 | cov@4 0.490 | laptop s x1    49 x4   120 (x2.45; Kinetics x4.00)
+  4B 2K | n=198 1try 0.359 [0.295-0.422] | maj@4 0.371 | cov@4 0.409 | laptop s x1    23 x4    39 (x1.69; Kinetics x4.00)
+  4B 4K | n=198 1try 0.414 [0.351-0.475] | maj@4 0.432 | cov@4 0.490 | laptop s x1    48 x4    89 (x1.85; Kinetics x4.00)
+  4B 8K | n=198 1try 0.458 [0.399-0.520] | maj@4 0.465 | cov@4 0.596 | laptop s x1    91 x4   192 (x2.10; Kinetics x4.00)
+   cost model check gpqa 1.7B: measured/predicted 1.12 (old calib 1.09); per-problem error with old calib 3.3%
+   cost model check gpqa 4B: measured/predicted 1.19 (old calib 1.19); per-problem error with old calib 3.6%

@@ -1,0 +1,204 @@
+{
+ "device": {
+  "chip": "Apple M1",
+  "memory_gb": 8.6,
+  "gpu_cores": "7",
+  "macos": "27.2",
+  "python": "3.13.1",
+  "mlx": "0.32.3",
+  "machine": "arm64"
+ },
+ "probe": {
+  "mem_bandwidth_gbs": 53.8,
+  "mem_bandwidth_max_gbs": 55.5,
+  "fp16_matmul_tflops": 2.11,
+  "q4_matvec": [
+   {
+    "batch": 1,
+    "ms": 1.2649
+   },
+   {
+    "batch": 8,
+    "ms": 3.0057
+   }
+  ]
+ },
+ "timing": [
+  {
+   "model": "1.7B",
+   "context_tokens": 1024,
+   "batch": 1,
+   "ms_per_step": 25.59,
+   "decode_time": 1.361,
+   "generation_steps": 64,
+   "peak_memory_gb": 1.76,
+   "weights_gb": 0.97,
+   "kv_bytes_per_token": 114688
+  },
+  {
+   "model": "1.7B",
+   "context_tokens": 1024,
+   "batch": 2,
+   "ms_per_step": 33.16,
+   "decode_time": 2.122,
+   "generation_steps": 64,
+   "peak_memory_gb": 1.88,
+   "weights_gb": 0.97,
+   "kv_bytes_per_token": 114688
+  },
+  {
+   "model": "1.7B",
+   "context_tokens": 1024,
+   "batch": 4,
+   "ms_per_step": 63.4,
+   "decode_time": 4.058,
+   "generation_steps": 64,
+   "peak_memory_gb": 2.05,
+   "weights_gb": 0.97,
+   "kv_bytes_per_token": 114688
+  },
+  {
+   "model": "1.7B",
+   "context_tokens": 1024,
+   "batch": 8,
+   "ms_per_step": 126.27,
+   "decode_time": 8.081,
+   "generation_steps": 64,
+   "peak_memory_gb": 2.64,
+   "weights_gb": 0.97,
+   "kv_bytes_per_token": 114688
+  },
+  {
+   "model": "1.7B",
+   "context_tokens": 4096,
+   "batch": 1,
+   "ms_per_step": 28.76,
+   "decode_time": 1.841,
+   "generation_steps": 64,
+   "peak_memory_gb": 1.99,
+   "weights_gb": 0.97,
+   "kv_bytes_per_token": 114688
+  },
+  {
+   "model": "1.7B",
+   "context_tokens": 4096,
+   "batch": 2,
+   "ms_per_step": 48.51,
+   "decode_time": 3.104,
+   "generation_steps": 64,
+   "peak_memory_gb": 2.49,
+   "weights_gb": 0.97,
+   "kv_bytes_per_token": 114688
+  },
+  {
+   "model": "1.7B",
+   "context_tokens": 4096,
+   "batch": 4,
+   "ms_per_step": 138.61,
+   "decode_time": 9.151,
+   "generation_steps": 64,
+   "peak_memory_gb": 3.64,
+   "weights_gb": 0.97,
+   "kv_bytes_per_token": 114688
+  },
+  {
+   "model": "1.7B",
+   "context_tokens": 8192,
+   "batch": 1,
+   "ms_per_step": 42.03,
+   "decode_time": 2.69,
+   "generation_steps": 64,
+   "peak_memory_gb": 2.38,
+   "weights_gb": 0.97,
+   "kv_bytes_per_token": 114688
+  },
+  {
+   "model": "1.7B",
+   "context_tokens": 8192,
+   "batch": 2,
+   "ms_per_step": 71.89,
+   "decode_time": 4.601,
+   "generation_steps": 64,
+   "peak_memory_gb": 3.45,
+   "weights_gb": 0.97,
+   "kv_bytes_per_token": 114688
+  },
+  {
+   "model": "4B",
+   "context_tokens": 1024,
+   "batch": 1,
+   "ms_per_step": 47.57,
+   "decode_time": 2.957,
+   "generation_steps": 64,
+   "peak_memory_gb": 2.96,
+   "weights_gb": 2.26,
+   "kv_bytes_per_token": 147456
+  },
+  {
+   "model": "4B",
+   "context_tokens": 1024,
+   "batch": 2,
+   "ms_per_step": 75.67,
+   "decode_time": 4.843,
+   "generation_steps": 64,
+   "peak_memory_gb": 3.12,
+   "weights_gb": 2.26,
+   "kv_bytes_per_token": 147456
+  },
+  {
+   "model": "4B",
+   "context_tokens": 1024,
+   "batch": 4,
+   "ms_per_step": 138.14,
+   "decode_time": 8.841,
+   "generation_steps": 64,
+   "peak_memory_gb": 3.48,
+   "weights_gb": 2.26,
+   "kv_bytes_per_token": 147456
+  },
+  {
+   "model": "4B",
+   "context_tokens": 1024,
+   "batch": 8,
+   "ms_per_step": 271.3,
+   "decode_time": 17.364,
+   "generation_steps": 64,
+   "peak_memory_gb": 4.55,
+   "weights_gb": 2.26,
+   "kv_bytes_per_token": 147456
+  },
+  {
+   "model": "4B",
+   "context_tokens": 4096,
+   "batch": 1,
+   "ms_per_step": 54.99,
+   "decode_time": 3.519,
+   "generation_steps": 64,
+   "peak_memory_gb": 3.48,
+   "weights_gb": 2.26,
+   "kv_bytes_per_token": 147456
+  },
+  {
+   "model": "4B",
+   "context_tokens": 4096,
+   "batch": 2,
+   "ms_per_step": 98.13,
+   "decode_time": 6.28,
+   "generation_steps": 64,
+   "peak_memory_gb": 4.08,
+   "weights_gb": 2.26,
+   "kv_bytes_per_token": 147456
+  },
+  {
+   "model": "4B",
+   "context_tokens": 8192,
+   "batch": 1,
+   "ms_per_step": 103.56,
+   "decode_time": 6.848,
+   "generation_steps": 64,
+   "peak_memory_gb": 4.02,
+   "weights_gb": 2.26,
+   "kv_bytes_per_token": 147456
+  }
+ ]
+}

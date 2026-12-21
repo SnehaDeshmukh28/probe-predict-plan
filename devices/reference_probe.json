@@ -1,0 +1,27 @@
+{
+ "device": {
+  "chip": "Apple M5 Pro",
+  "memory_gb": 51.5,
+  "gpu_cores": "20",
+  "macos": "26.5.1",
+  "python": "3.14.6",
+  "mlx": "0.32.3",
+  "machine": "arm64"
+ },
+ "probe": {
+  "mem_bandwidth_gbs": 289.1,
+  "mem_bandwidth_max_gbs": 290.8,
+  "fp16_matmul_tflops": 30.34,
+  "q4_matvec": [
+   {
+    "batch": 1,
+    "ms": 0.2846
+   },
+   {
+    "batch": 8,
+    "ms": 0.4674
+   }
+  ]
+ },
+ "timing": []
+}

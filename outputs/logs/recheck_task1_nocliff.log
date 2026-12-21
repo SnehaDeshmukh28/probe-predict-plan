@@ -1,0 +1,66 @@
+
+########## math ##########
+ M5 Pro 16c: true-time order flips vs ref  2.6% of pairs | factor(1 measurement) 1.02, bandwidth 1.05
+      probe(v2)                  picks differ from truth  11.7% | over budget   0.0% | mean loss  2.63 pts (over-budget counted as total loss)
+      1 measured speed factor    picks differ from truth   5.0% | over budget   3.3% | mean loss  4.17 pts (over-budget counted as total loss)
+      bandwidth-only factor      picks differ from truth   3.3% | over budget   1.7% | mean loss  2.63 pts (over-budget counted as total loss)
+      reference Mac's times      picks differ from truth  11.7% | over budget  11.7% | mean loss  9.46 pts (over-budget counted as total loss)
+     M4 Pro: true-time order flips vs ref  3.9% of pairs | factor(1 measurement) 1.08, bandwidth 1.14
+      probe(v2)                  picks differ from truth  26.7% | over budget   1.7% | mean loss 10.10 pts (over-budget counted as total loss)
+      1 measured speed factor    picks differ from truth  31.7% | over budget  18.3% | mean loss 20.30 pts (over-budget counted as total loss)
+      bandwidth-only factor      picks differ from truth  30.0% | over budget  11.7% | mean loss 16.05 pts (over-budget counted as total loss)
+      reference Mac's times      picks differ from truth  33.3% | over budget  28.3% | mean loss 25.92 pts (over-budget counted as total loss)
+     M2 8GB: true-time order flips vs ref 13.2% of pairs | factor(1 measurement) 3.01, bandwidth 3.24
+      probe(v2)                  picks differ from truth  65.0% | over budget   0.0% | mean loss 12.74 pts (over-budget counted as total loss)
+      1 measured speed factor    picks differ from truth   6.7% | over budget   3.3% | mean loss  3.98 pts (over-budget counted as total loss)
+      bandwidth-only factor      picks differ from truth  20.0% | over budget   0.0% | mean loss  3.98 pts (over-budget counted as total loss)
+      reference Mac's times      picks differ from truth  83.3% | over budget  83.3% | mean loss 62.63 pts (over-budget counted as total loss)
+     M1 8GB: true-time order flips vs ref 14.3% of pairs | factor(1 measurement) 4.82, bandwidth 5.37
+      probe(v2)                  picks differ from truth  60.0% | over budget   0.0% | mean loss 10.45 pts (over-budget counted as total loss)
+      1 measured speed factor    picks differ from truth   1.7% | over budget   1.7% | mean loss  1.28 pts (over-budget counted as total loss)
+      bandwidth-only factor      picks differ from truth  28.3% | over budget   0.0% | mean loss  4.58 pts (over-budget counted as total loss)
+      reference Mac's times      picks differ from truth  80.0% | over budget  80.0% | mean loss 59.67 pts (over-budget counted as total loss)
+
+########## gpqa ##########
+ M5 Pro 16c: true-time order flips vs ref  2.0% of pairs | factor(1 measurement) 1.02, bandwidth 1.05
+      probe(v2)                  picks differ from truth  18.3% | over budget   0.0% | mean loss  1.31 pts (over-budget counted as total loss)
+      1 measured speed factor    picks differ from truth  11.7% | over budget  10.0% | mean loss  4.38 pts (over-budget counted as total loss)
+      bandwidth-only factor      picks differ from truth   8.3% | over budget   5.0% | mean loss  2.51 pts (over-budget counted as total loss)
+      reference Mac's times      picks differ from truth  11.7% | over budget  11.7% | mean loss  4.49 pts (over-budget counted as total loss)
+     M4 Pro: true-time order flips vs ref  5.2% of pairs | factor(1 measurement) 1.09, bandwidth 1.14
+      probe(v2)                  picks differ from truth  20.0% | over budget   3.3% | mean loss  3.94 pts (over-budget counted as total loss)
+      1 measured speed factor    picks differ from truth  36.7% | over budget  30.0% | mean loss 13.19 pts (over-budget counted as total loss)
+      bandwidth-only factor      picks differ from truth  28.3% | over budget  18.3% | mean loss  9.34 pts (over-budget counted as total loss)
+      reference Mac's times      picks differ from truth  45.0% | over budget  41.7% | mean loss 17.47 pts (over-budget counted as total loss)
+     M2 8GB: true-time order flips vs ref 11.0% of pairs | factor(1 measurement) 3.05, bandwidth 3.24
+      probe(v2)                  picks differ from truth  41.7% | over budget   5.0% | mean loss  7.20 pts (over-budget counted as total loss)
+      1 measured speed factor    picks differ from truth  31.7% | over budget  28.3% | mean loss 11.45 pts (over-budget counted as total loss)
+      bandwidth-only factor      picks differ from truth  31.7% | over budget  25.0% | mean loss 11.24 pts (over-budget counted as total loss)
+      reference Mac's times      picks differ from truth  91.7% | over budget  91.7% | mean loss 32.10 pts (over-budget counted as total loss)
+     M1 8GB: true-time order flips vs ref  8.8% of pairs | factor(1 measurement) 4.84, bandwidth 5.37
+      probe(v2)                  picks differ from truth  40.0% | over budget   5.0% | mean loss  6.65 pts (over-budget counted as total loss)
+      1 measured speed factor    picks differ from truth  26.7% | over budget  26.7% | mean loss  9.95 pts (over-budget counted as total loss)
+      bandwidth-only factor      picks differ from truth  33.3% | over budget  20.0% | mean loss  9.68 pts (over-budget counted as total loss)
+      reference Mac's times      picks differ from truth  91.7% | over budget  91.7% | mean loss 31.89 pts (over-budget counted as total loss)
+
+########## hard100 ##########
+ M5 Pro 16c: true-time order flips vs ref  2.3% of pairs | factor(1 measurement) 0.99, bandwidth 1.05
+      probe(v2)                  picks differ from truth  28.3% | over budget   0.0% | mean loss  2.41 pts (over-budget counted as total loss)
+      1 measured speed factor    picks differ from truth  16.7% | over budget  13.3% | mean loss  8.71 pts (over-budget counted as total loss)
+      bandwidth-only factor      picks differ from truth  16.7% | over budget   5.0% | mean loss  4.49 pts (over-budget counted as total loss)
+      reference Mac's times      picks differ from truth  13.3% | over budget  10.0% | mean loss  6.80 pts (over-budget counted as total loss)
+     M4 Pro: true-time order flips vs ref  3.4% of pairs | factor(1 measurement) 1.07, bandwidth 1.14
+      probe(v2)                  picks differ from truth  28.3% | over budget   1.7% | mean loss  5.86 pts (over-budget counted as total loss)
+      1 measured speed factor    picks differ from truth  30.0% | over budget  21.7% | mean loss 18.02 pts (over-budget counted as total loss)
+      bandwidth-only factor      picks differ from truth  30.0% | over budget  13.3% | mean loss 13.10 pts (over-budget counted as total loss)
+      reference Mac's times      picks differ from truth  40.0% | over budget  36.7% | mean loss 26.97 pts (over-budget counted as total loss)
+     M2 8GB: true-time order flips vs ref  9.5% of pairs | factor(1 measurement) 3.03, bandwidth 3.24
+      probe(v2)                  picks differ from truth  45.0% | over budget   0.0% | mean loss  9.03 pts (over-budget counted as total loss)
+      1 measured speed factor    picks differ from truth  15.0% | over budget  11.7% | mean loss  7.49 pts (over-budget counted as total loss)
+      bandwidth-only factor      picks differ from truth  18.3% | over budget   6.7% | mean loss  6.47 pts (over-budget counted as total loss)
+      reference Mac's times      picks differ from truth  91.7% | over budget  91.7% | mean loss 49.71 pts (over-budget counted as total loss)
+     M1 8GB: true-time order flips vs ref 10.5% of pairs | factor(1 measurement) 4.83, bandwidth 5.37
+      probe(v2)                  picks differ from truth  45.0% | over budget   0.0% | mean loss  8.63 pts (over-budget counted as total loss)
+      1 measured speed factor    picks differ from truth   8.3% | over budget   8.3% | mean loss  4.11 pts (over-budget counted as total loss)
+      bandwidth-only factor      picks differ from truth  25.0% | over budget   8.3% | mean loss  7.98 pts (over-budget counted as total loss)
+      reference Mac's times      picks differ from truth  91.7% | over budget  91.7% | mean loss 49.25 pts (over-budget counted as total loss)

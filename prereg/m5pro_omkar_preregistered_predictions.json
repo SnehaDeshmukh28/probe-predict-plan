@@ -1,0 +1,230 @@
+{
+ "made_at": "2026-10-17 20:46 IST, before seeing Omkar M5 Pro timings",
+ "target_probe": {
+  "mem_bandwidth_gbs": 276.2,
+  "fp16_matmul_tflops": 24.69,
+  "gpu_cores": 16,
+  "memory_gb": 25.8
+ },
+ "bw_ratio": 1.04670528602462,
+ "tf_ratio": 1.2288375860672336,
+ "model": "original 3-term model, a and k scaled by bandwidth, c by TFLOPS",
+ "predictions": [
+  {
+   "model": "1.7B",
+   "context_tokens": 1024,
+   "batch": 1,
+   "predicted_ms": 4.86
+  },
+  {
+   "model": "1.7B",
+   "context_tokens": 1024,
+   "batch": 2,
+   "predicted_ms": 6.49
+  },
+  {
+   "model": "1.7B",
+   "context_tokens": 1024,
+   "batch": 4,
+   "predicted_ms": 9.75
+  },
+  {
+   "model": "1.7B",
+   "context_tokens": 1024,
+   "batch": 8,
+   "predicted_ms": 16.28
+  },
+  {
+   "model": "1.7B",
+   "context_tokens": 4096,
+   "batch": 1,
+   "predicted_ms": 6.28
+  },
+  {
+   "model": "1.7B",
+   "context_tokens": 4096,
+   "batch": 2,
+   "predicted_ms": 9.34
+  },
+  {
+   "model": "1.7B",
+   "context_tokens": 4096,
+   "batch": 4,
+   "predicted_ms": 15.45
+  },
+  {
+   "model": "1.7B",
+   "context_tokens": 4096,
+   "batch": 8,
+   "predicted_ms": 27.66
+  },
+  {
+   "model": "1.7B",
+   "context_tokens": 8192,
+   "batch": 1,
+   "predicted_ms": 8.18
+  },
+  {
+   "model": "1.7B",
+   "context_tokens": 8192,
+   "batch": 2,
+   "predicted_ms": 13.13
+  },
+  {
+   "model": "1.7B",
+   "context_tokens": 8192,
+   "batch": 4,
+   "predicted_ms": 23.04
+  },
+  {
+   "model": "1.7B",
+   "context_tokens": 8192,
+   "batch": 8,
+   "predicted_ms": 42.84
+  },
+  {
+   "model": "4B",
+   "context_tokens": 1024,
+   "batch": 1,
+   "predicted_ms": 10.08
+  },
+  {
+   "model": "4B",
+   "context_tokens": 1024,
+   "batch": 2,
+   "predicted_ms": 12.46
+  },
+  {
+   "model": "4B",
+   "context_tokens": 1024,
+   "batch": 4,
+   "predicted_ms": 17.21
+  },
+  {
+   "model": "4B",
+   "context_tokens": 1024,
+   "batch": 8,
+   "predicted_ms": 26.73
+  },
+  {
+   "model": "4B",
+   "context_tokens": 4096,
+   "batch": 1,
+   "predicted_ms": 12.21
+  },
+  {
+   "model": "4B",
+   "context_tokens": 4096,
+   "batch": 2,
+   "predicted_ms": 16.71
+  },
+  {
+   "model": "4B",
+   "context_tokens": 4096,
+   "batch": 4,
+   "predicted_ms": 25.72
+  },
+  {
+   "model": "4B",
+   "context_tokens": 4096,
+   "batch": 8,
+   "predicted_ms": 43.74
+  },
+  {
+   "model": "4B",
+   "context_tokens": 8192,
+   "batch": 1,
+   "predicted_ms": 15.04
+  },
+  {
+   "model": "4B",
+   "context_tokens": 8192,
+   "batch": 2,
+   "predicted_ms": 22.39
+  },
+  {
+   "model": "4B",
+   "context_tokens": 8192,
+   "batch": 4,
+   "predicted_ms": 37.07
+  },
+  {
+   "model": "4B",
+   "context_tokens": 8192,
+   "batch": 8,
+   "predicted_ms": 66.44
+  },
+  {
+   "model": "8B",
+   "context_tokens": 1024,
+   "batch": 1,
+   "predicted_ms": 18.12
+  },
+  {
+   "model": "8B",
+   "context_tokens": 1024,
+   "batch": 2,
+   "predicted_ms": 22.13
+  },
+  {
+   "model": "8B",
+   "context_tokens": 1024,
+   "batch": 4,
+   "predicted_ms": 30.14
+  },
+  {
+   "model": "8B",
+   "context_tokens": 1024,
+   "batch": 8,
+   "predicted_ms": 46.17
+  },
+  {
+   "model": "8B",
+   "context_tokens": 4096,
+   "batch": 1,
+   "predicted_ms": 20.27
+  },
+  {
+   "model": "8B",
+   "context_tokens": 4096,
+   "batch": 2,
+   "predicted_ms": 26.42
+  },
+  {
+   "model": "8B",
+   "context_tokens": 4096,
+   "batch": 4,
+   "predicted_ms": 38.72
+  },
+  {
+   "model": "8B",
+   "context_tokens": 4096,
+   "batch": 8,
+   "predicted_ms": 63.33
+  },
+  {
+   "model": "8B",
+   "context_tokens": 8192,
+   "batch": 1,
+   "predicted_ms": 23.12
+  },
+  {
+   "model": "8B",
+   "context_tokens": 8192,
+   "batch": 2,
+   "predicted_ms": 32.13
+  },
+  {
+   "model": "8B",
+   "context_tokens": 8192,
+   "batch": 4,
+   "predicted_ms": 50.16
+  },
+  {
+   "model": "8B",
+   "context_tokens": 8192,
+   "batch": 8,
+   "predicted_ms": 86.2
+  }
+ ]
+}

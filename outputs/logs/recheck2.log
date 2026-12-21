@@ -1,0 +1,4 @@
+ M5 Pro 16c: own-fit error 1.7B 5.2% 4B 4.6% (points 12,11, max ctx 4B 8192) | probe vs truth on MATH configs: mean |err| 6.2%, bias +6.0% | slowdown x1 1.02 vs x4 1.09
+     M4 Pro: own-fit error 1.7B 7.4% 4B 5.5% (points 12,11, max ctx 4B 8192) | probe vs truth on MATH configs: mean |err| 10.7%, bias +9.2% | slowdown x1 1.09 vs x4 1.25
+     M2 8GB: own-fit error 1.7B 3.1% 4B 3.6% (points 8,6, max ctx 4B 4096) | probe vs truth on MATH configs: mean |err| 16.6%, bias +7.7% | slowdown x1 3.02 vs x4 5.10
+     M1 8GB: own-fit error 1.7B 5.5% 4B 1.8% (points 8,6, max ctx 4B 4096) | probe vs truth on MATH configs: mean |err| 14.6%, bias +5.0% | slowdown x1 4.83 vs x4 7.78

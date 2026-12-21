@@ -1,0 +1,484 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[round,sort&compress]{natbib}
+\usepackage{microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=1pt,topsep=3pt}
+\newcommand{\x}{\ensuremath{\times}}
+
+\title{\textbf{Probe, Predict, Plan: Hardware-Aware Test-Time Scaling\\on Personal Devices}}
+\author{Sneha Deshmukh\\[2pt]\small Datta Meghe College of Engineering, India\\\small\texttt{sneha.deshmukh@dmce.ac.in}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Reasoning models answer better when they spend more compute at inference: a larger model, a longer chain of thought, or several samples combined by voting. Advice on how to split this compute comes from cost models built for large-batch serving, where reading the model weights is shared across many requests. Kinetics, a recent scaling law of this kind, notes that its conclusions may not hold for local use, where weight reads can dominate. We test this on Apple Silicon laptops. Across 11 configurations of Qwen3 and DeepSeek-R1-Distill (0.6B--14B parameters) on MATH-500, AIME and GPQA-Diamond, eight parallel samples cost 2.7--6.1\x\ one sample rather than 8\x. Yet for Qwen3, majority voting remains the weakest use of time: at equal wall-clock time, a larger model or longer reasoning answers more questions. To plan for a specific machine, we fit a three-term per-step cost model and transfer it with a two-minute hardware probe. Under rules fixed before data collection, the probe predicts decoding speed on three unseen Macs with 7.5--18.8\% mean error, two to four times better than a bandwidth roofline. In a pre-registered test on held-out problems on an unseen 8\,GB laptop, predicted solving times were within 1.5\%, the planner's choices met every time limit, and choices from a Kinetics-style cost model overran them by 44--49\%.
+\end{abstract}
+
+\section{Introduction}
+
+Reasoning models get more questions right when they are given more compute at test time \citep{snell2024scaling,wu2024inference,brown2024monkeys,muennighoff2025s1}. The extra compute can go to three places: a larger model, a longer chain of reasoning, or several samples combined by majority vote \citep{wang2023selfconsistency} or by a verifier. Choosing among them requires a cost model.
+
+Kinetics \citep{sadhukhan2025kinetics} showed that counting floating-point operations alone misleads, because reading the attention cache dominates long generations. It derived a new scaling law that favours larger models. Its cost model targets large-batch serving: the weights are read once per step for many concurrent requests, so their cost per request is negligible and is dropped. The authors state the limit of this choice themselves. Local deployments, they write, often face settings ``where access to model parameters can dominate inference costs. Smaller models may be more appropriate in such settings, and our findings may not fully extend to these use cases'' \citep{sadhukhan2025kinetics}.
+
+This paper takes up that open question. Many people now run reasoning models on their own laptops, where the batch is one user and every decoding step reads the whole model from memory. On our reference laptop this read is 53--77\% of a one-sample step at 4K tokens of context, for models from 1.5B to 14B parameters. We ask two questions. What changes for test-time scaling on such a device? And how can a user with a time limit choose a configuration for \emph{their} machine, when laptops differ by more than five times in memory bandwidth?
+
+We answer with three steps.
+
+\begin{enumerate}
+\item \textbf{Measure.} On an Apple M5 Pro we measure accuracy and wall-clock time for 11 model configurations on three benchmarks (Section~\ref{sec:measure}). Parallel samples are cheap: eight cost 2.7--6.1\x\ one sample. Even so, for Qwen3, majority voting loses at equal time to a larger model or longer reasoning. Extra samples pay off mainly when answers can be checked.
+\item \textbf{Predict.} A three-term per-step cost model predicts the time of real problems within 0.8--3.8\% on the reference laptop (Section~\ref{sec:model}). A two-minute probe moves it to other Macs. A first locked version failed (24.8\% error on an M1). The diagnosed fix, locked before further data, reached 7.7\% on an unseen M4 Pro and 18.8\% on an unseen 8\,GB M2 (Section~\ref{sec:transfer}).
+\item \textbf{Plan.} In a pre-registered test on 20 held-out problems on the unseen M2, predicted mean times were within 1.5\% of measured ones. The planner's choices met both time limits, while Kinetics-style choices overran them by 48.5\% and 43.9\% (Figure~\ref{fig:e2e}, Section~\ref{sec:e2e}). A single ``this Mac is $s$ times slower'' factor is not enough: it overran the limit at up to 30\% of time limits, the probe at no more than 5\% (Section~\ref{sec:shortcut}).
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figs/fig1_e2e.pdf}
+\caption{\textbf{Plans made from a two-minute probe hold on an unseen laptop.} Pre-registered test on an Apple M2 with 8\,GB, never used to build the method, on 20 held-out MATH-500 problems. Bars show the measured mean time per problem with 95\% bootstrap intervals; diamonds show predictions locked before the run. Our plan stays under both limits. The Kinetics-style plan, which treats weight reading as free, overruns them by 48.5\% and 43.9\%.}
+\label{fig:e2e}
+\end{figure}
+
+Our answer to the question Kinetics left open is mixed, and we think that is the useful part. The clock changes as its authors expected: samples are cheap and a server cost model mispredicts time by tens of percent. The best model size also shrinks: on our laptop, 4B and 8B models with longer reasoning form the equal-time frontier, and the 14B model never reaches it. But the direction of the advice largely survives. Within the models that fit, a small model voting over several samples does not beat a larger model thinking longer, unless answers can be verified.
+
+We do not claim that parallel sampling is cheap on single-user hardware as a discovery; several works report it \citep{wang2025latency,hao2025npu,chen2026fasttts,kubwimana2025edgereasoning,bondarenko2026edge}. Our contributions are:
+\begin{enumerate}[label=(\roman*)]
+\item a measured answer, for personal devices, to the limitation that Kinetics states: what changes and what does not;
+\item a two-minute probe that predicts test-time-scaling speed on unseen consumer laptops;
+\item evidence, under pre-registered rules and on held-out problems, that planning decisions made with it hold on new hardware.
+\end{enumerate}
+Every number in this paper is regenerated from raw logs by one script.
+
+\section{Related work}
+
+\paragraph{Test-time scaling.} Repeated sampling raises coverage roughly log-linearly in the number of samples \citep{brown2024monkeys}. \citet{snell2024scaling} and \citet{wu2024inference} studied how to split compute between model size, search and sampling under FLOP budgets; budget forcing controls reasoning length \citep{muennighoff2025s1}. Kinetics \citep{sadhukhan2025kinetics} added memory access to the cost and revised the advice for serving. UniScale \citep{huang2026uniscale} jointly chooses models and test-time strategies with a cost model calibrated to a datacenter GPU, and \citet{huang2025latency} trade accuracy against latency per query on an A100. \citet{xia2026survey} survey the field.
+
+\paragraph{Test-time scaling on single-user hardware.} \citet{wang2025latency} note that extra branches add little latency while decoding is memory-bound, and search over branch and draft counts for a time budget. \citet{hao2025npu} scale test-time compute on smartphone NPUs, whose idle matrix units make extra parallel samples cheap, and \citet{bondarenko2026edge} use parallel test-time scaling to make reasoning practical on mobile devices, adding a lightweight verifier head for weighted voting. FastTTS \citep{chen2026fasttts} speeds up verifier-guided search on consumer GPUs. EdgeReasoning \citep{kubwimana2025edgereasoning} fits latency models on a Jetson board to choose configurations for latency targets. Each of these studies one device or one device family. None predicts test-time-scaling cost on unseen hardware or tests whether plans transfer.
+
+\paragraph{When voting helps.} Recent work finds that majority voting often fails for small models: it lowers per-problem accuracy on most GPQA-Diamond problems for small instruction-tuned models \citep{bahuguna2026backfires}, flips correct answers to wrong on 3--10.5\% of prompts \citep{yang2026schurts}, and helps reasoning models less because their errors coincide \citep{althoubi2026concentrates}. These studies count samples or tokens. We compare strategies at equal wall-clock time on the device itself, against larger models.
+
+\paragraph{Predicting speed on new hardware.} Roofline models \citep{williams2009roofline} bound performance by bandwidth and compute. KernelSight-LM \citep{yao2026kernelsight} predicts kernel latency on an unseen datacenter GPU generation with 12.1\% error; \citet{imai2024predicting} combine rooflines with regression for servers; \citet{tu2026transferable} transfer learned latency predictors between phones with target calibration; \citet{geimer2026zeroshot} predict training latency on unseen consumer NVIDIA GPUs. \citet{tran2026reglut} test a kernel cost model on two held-out edge devices against an accuracy bar set in advance, the closest methodological parallel to ours. \citet{kolawole2026iteration} read accuracy within a latency budget on 47 devices from each device's measured iteration time; they measure every device rather than predict it, and study looped models rather than test-time sampling.
+
+\paragraph{Local inference on Apple Silicon.} Intelligence per Watt \citep{saadfalcon2025ipw} measures accuracy per unit energy of local models across accelerators, including Apple Silicon, without test-time scaling. \citet{yemets2026apple} find that inference speedups do not carry over between Apple chips. BaseRT \citep{waschkowski2026basert} reports that decoding on the M5 Pro stays bandwidth-bound while its GPU matrix hardware speeds up prompt processing, which matches our finding that dense throughput misleads (Section~\ref{sec:transfer}).
+
+\section{Setup}
+\label{sec:setup}
+
+\paragraph{Hardware and software.} The reference machine is an Apple M5 Pro laptop (20-core GPU, 48\,GB). Four volunteers ran our kit on four other Macs: an M5 Pro with a 16-core GPU (24\,GB), an M4 Pro with a 20-core GPU (24\,GB), an M2 with a 10-core GPU (8\,GB) and an M1 with a 7-core GPU (8\,GB). All runs use MLX \citep{mlx2023} 0.32.3 and mlx-lm 0.32.0 with batched generation.
+
+\paragraph{Models.} Qwen3 0.6B, 1.7B, 4B, 8B and 14B \citep{qwen3} with thinking enabled; DeepSeek-R1-Distill-Qwen 1.5B, 7B and 14B \citep{deepseekr1}; and Qwen3-4B at 3, 6 and 8 bits. All other models use 4-bit MLX community weights. Sampling uses temperature 0.6, top-$p$ 0.95 and top-$k$ 20.
+
+\paragraph{Benchmarks and budgets.} We use MATH-500 \citep{hendrycks2021math,lightman2023verify}, AIME 2024 and 2025 (60 problems), and GPQA-Diamond \citep{rein2023gpqa} (198 questions, options shuffled with a fixed seed). We first ran the 100 hardest MATH-500 problems (``hard-100'') with 8 samples for all models, then the remaining 400 with 4 samples for Qwen3-1.7B and 4B. Each problem is generated once, up to 8,192 thinking tokens (16,384 on AIME). Smaller budgets come from cutting the reasoning at 2,048 or 4,096 tokens and forcing an answer \citep{muennighoff2025s1}. Answers are graded with Math-Verify, with a normalized string match as fallback.
+
+\paragraph{Metrics.} We report one-sample accuracy; majority vote over $k$ samples (maj@$k$); and coverage (cov@$k$), which counts a problem as solved if any sample is correct. Coverage is the accuracy a perfect verifier would reach. Intervals are 95\% bootstrap intervals over problems.
+
+\section{Measuring test-time scaling on a laptop}
+\label{sec:measure}
+
+\paragraph{Parallel samples are cheap.} Using measured output lengths and the cost model of Section~\ref{sec:model}, $k$ parallel samples at an 8K budget cost 1.29--1.73\x\ one sample for $k{=}2$, 1.80--3.18\x\ for $k{=}4$ and 2.74--6.06\x\ for $k{=}8$ across the 11 configurations (Figure~\ref{fig:k}). A Kinetics-style accounting gives $k$\x. Larger models save more, because the shared weight read is a larger share of each step. On MATH-500 and GPQA, four Qwen3 samples cost 1.68--2.45\x\ one sample.
+
+\begin{figure}[t]
+\centering
+\begin{minipage}[t]{0.40\linewidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{figs/fig2_ktries.pdf}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.56\linewidth}\vspace{4pt}
+\caption{\textbf{On a laptop, $k$ parallel samples cost far less than $k$ times one sample.} Wall-clock cost of $k$ samples relative to one, on the reference M5 Pro, from measured output lengths on hard-100 at an 8K budget. The dashed line is the Kinetics-style accounting, which treats weight reading as free. Larger models save more, because the shared weight read is a larger share of each step. In the speed tests of all five Macs, eight samples cost 2.5--6.6\x\ one.}
+\label{fig:k}
+\end{minipage}
+\end{figure}
+
+\paragraph{Voting is still a weak use of time for Qwen3.} Cheap samples do not make majority voting worthwhile (Figure~\ref{fig:equal}, Table~\ref{tab:acc}). On MATH-500, at about 38\,s per question, Qwen3-4B with one sample at a 4K budget reaches 85.9\%, while Qwen3-1.7B voting over four samples at the same budget reaches 77.2\%. At about 70\,s, 1.7B voting at 8K reaches 82.7\%, while 4B with one sample at 8K reaches 92.7\% in 56\,s. On GPQA at about 48\,s, the same comparison gives 41.4\% against 29.5\%. Voting adds only 1.4--3.1 points on MATH-500 and 0.1--2.1 points on GPQA, in line with recent reports on small models \citep{bahuguna2026backfires,althoubi2026concentrates}. Coverage gains are much larger: on GPQA, 4B at 8K goes from 45.8\% with one sample to 46.5\% by vote and 59.6\% by coverage. Extra samples are therefore valuable mainly when answers can be verified \citep{brown2024monkeys}. The pattern depends on the model. DeepSeek-R1-Distill-1.5B gains 6--10 points from voting over eight samples on hard-100, and four-sample voting with it is the best choice at time limits of 20 and 45\,s per question.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{figs/fig3_equal_time.pdf}
+\caption{\textbf{At equal time, a larger model or longer reasoning beats voting.} Accuracy against laptop seconds per question on the reference M5 Pro. Each line joins 1, 2 and 4 samples (majority vote) of one model and budget; faded points show coverage with 4 samples (a perfect verifier). Moving to the 4B model or a longer budget raises accuracy far more than voting at the same cost.}
+\label{fig:equal}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\caption{Accuracy of Qwen3 on MATH-500 and GPQA-Diamond (reference M5 Pro): one sample with 95\% interval, majority vote and coverage over 4 samples, and laptop seconds per question for 1 and 4 samples.}
+\label{tab:acc}
+\begin{tabular}{llccccc}
+\toprule
+Model & Budget & 1 sample & maj@4 & cov@4 & s (1) & s (4) \\
+\midrule
+\multicolumn{7}{l}{\textit{MATH-500 ($n=500$)}}\\
+1.7B & 2K & 65.0 [61.3, 68.6] & 67.1 & 73.6 & 10 & 19 \\
+1.7B & 4K & 74.5 [71.1, 77.8] & 77.2 & 82.6 & 18 & 38 \\
+1.7B & 8K & 80.1 [76.9, 83.3] & 82.7 & 87.8 & 29 & 70 \\
+4B & 2K & 76.5 [73.1, 79.6] & 79.6 & 84.6 & 22 & 37 \\
+4B & 4K & 85.9 [83.1, 88.4] & 87.7 & 92.6 & 38 & 70 \\
+4B & 8K & 92.7 [90.8, 94.7] & 94.1 & 95.4 & 56 & 112 \\
+\midrule
+\multicolumn{7}{l}{\textit{GPQA-Diamond ($n=198$, chance 25\%)}}\\
+1.7B & 2K & 28.8 [23.2, 34.7] & 28.9 & 38.4 & 10 & 20 \\
+1.7B & 4K & 29.0 [23.6, 35.0] & 29.5 & 39.9 & 22 & 48 \\
+1.7B & 8K & 32.7 [27.6, 38.3] & 34.8 & 49.0 & 49 & 120 \\
+4B & 2K & 35.9 [29.5, 42.2] & 37.1 & 40.9 & 23 & 39 \\
+4B & 4K & 41.4 [35.1, 47.5] & 43.2 & 49.0 & 48 & 89 \\
+4B & 8K & 45.8 [39.9, 52.0] & 46.5 & 59.6 & 91 & 192 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Which model size?} On hard-100, the equal-time frontier under real laptop cost runs from Qwen3-0.6B and 1.7B through DeepSeek-R1-Distill-1.5B to Qwen3-4B and 8B at 4K--8K budgets; the 14B models never reach it. With coverage instead of voting, small DeepSeek models with four to eight samples dominate up to about 84\% accuracy. On this laptop the best model size is therefore well below the 14B threshold reported for serving, consistent with the expectation stated by Kinetics. But the small models win only when answers can be checked.
+
+\paragraph{Quantization and energy.} Four-bit weights are the efficient setting for Qwen3-4B. At an 8K budget, the 3-bit model reaches 42\% one-sample accuracy on hard-100 against 83\% at 4 bits, while 6 and 8 bits reach 79\% and 81\%. The 3, 6 and 8-bit runs cover 30 problems, so their intervals are wide (Appendix~\ref{app:tables}). Chip power during AIME generation averaged 18.5--21.7\,W. Energy per correct answer is lowest with a single sample: 3.5\,kJ for Qwen3-4B at 4K, against 6.6\,kJ for four voted samples.
+
+\paragraph{Planning on the reference machine.} We compare a laptop-aware planner with a Kinetics-style planner whose cost is rescaled to wall-clock time by its median ratio to measured time, which favours it. Both choose configurations from accuracy and time estimated on a random half of the problems and are scored on the other half, over 200 splits. On hard-100 with majority voting, Kinetics-style choices overran time limits of 15--60\,s in 100\% of splits and limits of 90--120\,s in 68--70\%, against 0--2\% for the laptop-aware planner. With coverage they overran limits of 15--90\,s in 23--98\% of splits. On AIME, where each half holds only 30 problems, the laptop-aware planner also misses some limits (46--48\% of splits at 180\,s; 22--36\% at 450--600\,s), because time per problem varies widely.
+
+\section{A cost model and a two-minute probe}
+\label{sec:model}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=black!55, rounded corners=3pt, align=center, font=\small, minimum height=1.25cm, text width=3.35cm, inner sep=4pt},
+  arr/.style={-{Stealth[length=2.2mm]}, draw=black!60, thick}]
+\node[box] (probe) {\textbf{Probe} (2 min)\\memory bandwidth $B$\\4-bit cost $q_1$, $q_8$};
+\node[box, right=0.75cm of probe] (predict) {\textbf{Predict}\\reference $(a, c, \kappa)$\\scaled by probe ratios};
+\node[box, right=0.75cm of predict] (plan) {\textbf{Plan}\\best accuracy whose\\predicted time fits $T$};
+\node[box, below=0.55cm of predict, text width=3.35cm, minimum height=0.9cm] (acc) {accuracy table\\(reference machine)};
+\draw[arr] (probe) -- (predict);
+\draw[arr] (predict) -- (plan);
+\draw[arr] (acc.east) -| (plan.south);
+\end{tikzpicture}
+\caption{\textbf{The method.} A two-minute probe on the new machine scales the reference cost model; the planner picks the most accurate configuration whose predicted time fits the user's limit $T$. Accuracy is measured once, on the reference machine.}
+\label{fig:method}
+\end{figure}
+
+\paragraph{Per-step cost.} Figure~\ref{fig:method} summarizes the method. For $b$ samples decoded together with $L$ tokens of context, one decoding step takes
+\begin{equation}
+t(b, L) = a + c\,b + \kappa\, b\, L/1000,
+\label{eq:cost}
+\end{equation}
+where $a$ is the shared weight read, $c$ the work per sample, and $\kappa$ the per-sample attention-cache read per 1K tokens. We fit $(a, c, \kappa)$ per configuration by least squares on timing runs of 64 generated tokens, at contexts of 1K--16K tokens and 1--16 samples. Fit errors are 4.0--9.0\% per configuration. For example, for Qwen3-4B, $a = 7.4$\,ms, $c = 1.4$\,ms and $\kappa = 0.66$\,ms, so at 4K context one sample takes about 11\,ms per step and four samples about 24\,ms.
+
+Summing Eq.~\ref{eq:cost} over the steps of a real generation predicts its decoding time. One scale factor per model (1.00--1.38, absorbing scheduling gaps) is fixed once; with it, the per-problem error on the accuracy runs is 0.8--3.8\%. With the same factors, the model predicts 1,396 problems generated weeks later, including GPQA, a task never used for fitting, with 3.3--4.9\% error. Repeating 27 timing settings days later differs from the original by 3.8\% on average (median 2.9\%), so the model is close to the machine's own noise. Dropping $a$ gives the Kinetics-style cost; $a$ is 53--77\% of a one-sample step at 4K context for models of 1.5B parameters and larger (28\% for 0.6B).
+
+\paragraph{The probe.} To move the model to a new Mac without days of measurement, a probe of about two minutes measures (i) memory bandwidth $B$, the median of 15 reductions over up to 2\,GB of 16-bit values; (ii) dense 16-bit matrix-multiply throughput $F$; and (iii) the time of a 4-bit matrix--vector product ($4096\times16384$, group size 64) at batch sizes 1 and 8, $q_1$ and $q_8$. Reference coefficients are scaled by ratios of these measurements (reference over target). Version~1 scales $a$ and $\kappa$ by the bandwidth ratio and $c$ by the throughput ratio $F_\text{ref}/F$. Version~2 instead scales $c$ by the ratio of per-sample 4-bit cost, $(q_8-q_1)/(q_8-q_1)_\text{ref}$, because decoding at small batch never reaches dense matrix-multiply throughput. A variant (2b) also scales $a$ by $q_1/q_{1,\text{ref}}$.
+
+\paragraph{Pre-registration.} We fixed each rule before seeing the data it was tested on \citep{nosek2018preregistration}. Version~1 and its numeric predictions for the M1 were locked after the M1's probe and before its speed test. Version~2 (primary) and 2b (secondary) were written down after the M1 results and before any data from the other three Macs existed, with a SHA-256 fingerprint of the rule file recorded. The end-to-end test (Section~\ref{sec:e2e}) was locked in the same way. The M1 is therefore in-sample for version~2, and we label it so.
+
+\section{Results}
+
+\subsection{Speed prediction on unseen Macs}
+\label{sec:transfer}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figs/fig4_devices.pdf}
+\caption{\textbf{The probe predicts decoding speed on unseen Macs.} Mean absolute error of per-step time over each Mac's speed test (Qwen3 1.7B, 4B and 8B where memory allows; contexts 1K--8K; 1--8 samples). Version~1 (raw TFLOPS) failed on the M1 and badly on the M4 Pro, whose dense throughput is 4\x\ lower than the reference's while its decoding speed is similar. Version~2 was locked after the M1 and before the other Macs.}
+\label{fig:devices}
+\end{figure}
+
+Figure~\ref{fig:devices} reports errors on 16--34 measured settings per Mac. Version~1 reached 24.8\% on the M1, above our pre-set bar of 20\%. The diagnosis was that dense throughput misstates per-sample decoding cost. The M5 Pro's GPU has matrix-multiply hardware that raises its dense throughput (30.3 against 7.5 TFLOPS on the M4 Pro) without speeding up small-batch decoding much, as \citet{waschkowski2026basert} also report.
+
+Version~2, locked before the remaining data, reached 7.7\% on the M4 Pro (naive ``same speed as the reference'' baseline: 18.3\%), 18.8\% on the 8\,GB M2 (baseline: 76.0\%) and 7.5\% on the 16-core M5 Pro (baseline: 6.2\%). The last Mac has nearly the reference's bandwidth, so it tests reproducibility rather than transfer. A bandwidth roofline (model size plus attention cache, over measured bandwidth) is two to four times less accurate (25.7--40.5\%). GPU core count barely mattered: the 16-core and 20-core M5 Pro decode at nearly the same speed. Repeated measurements on the fanless M1 agreed within 6.5\% in three of four cases but differed by 41\% in one.
+
+\subsection{End-to-end planning on unseen hardware}
+\label{sec:e2e}
+
+The decisive question is whether plans transfer. Using only the M2's probe, version~2 and the reference machine's accuracy estimates, we computed the laptop-aware and Kinetics-style choices for per-problem limits of 60\,s and 120\,s. We locked them with their predicted times and ran them on 20 held-out level-5 MATH-500 problems never used before.
+
+Predicted mean times were 40.9, 87.8 and 174.4\,s; measured means were 40.7, 89.1 and 172.7\,s, errors of +0.4\%, $-$1.5\% and +1.0\% (Figure~\ref{fig:e2e}). The laptop-aware plans met both limits: 40.7\,s under 60\,s, and 89.1\,s under 120\,s. The Kinetics-style plans took 89.1\,s and 172.7\,s, overrunning the limits by 48.5\% and 43.9\%. Held-out accuracy matched the reference estimates within noise (40\%, 60\% and 70\%, against 37.6\%, 57.1\% and 70.9\%). Per-problem decoding time varies more (about 22\% error), so the planner is accurate for averages rather than for single problems.
+
+The same kit on the M4 Pro gave errors of $-$9.4\%, $-$4.5\%, +0.9\% and $-$2.0\% for four configurations; these predictions follow mechanically from the locked rules but were not separately registered. There, the laptop-aware plans fit limits of 20, 30 and 45\,s, while Kinetics-style plans overran them by 46\%, 84\% and 23\%. A five-problem check of long reasoning (4B at 8K) on the M2 took 252\,s against 297\,s predicted. A slowdown seen on both 8\,GB Macs in synthetic tests, which pre-fill 8K tokens at once, did not appear when context grows during generation.
+
+\subsection{Does one speed number suffice?}
+\label{sec:shortcut}
+
+A simpler alternative to the probe is a single factor: ``this Mac is $s$ times slower''. We tested it against each Mac's measured speed, using the cost model fitted to that Mac's own speed test as ground truth, over 60 time limits per Mac. The order of configurations by time changes between machines: 2.0--5.2\% of configuration pairs swap on the Pro machines and 8.8--14.3\% on the 8\,GB machines, because extra samples and long contexts cost relatively more there. On the M2, one-sample configurations are 3.0\x\ slower than on the reference, but four-sample configurations are 5.1\x\ slower. As a result, a single factor overruns the time limit at up to 30\% of limits, even when measured on the target machine itself (Table~\ref{tab:shortcut}), while the probe overruns at 0--5\%. This matches the observation that speedups on Apple Silicon do not carry over between chips \citep{yemets2026apple}. On the 8\,GB machines the probe errs on the safe side. It over-predicts one-sample time (by 12--26\% on the M2), chooses smaller configurations than necessary, and loses 7--13 accuracy points on MATH-500.
+
+\begin{table}[t]
+\centering\small
+\caption{Share of time limits at which the chosen configuration exceeds the limit on the target Mac [mean accuracy loss in points relative to the best feasible choice, an exceeded limit counted as a total loss]. Ground truth: each Mac's measured speed. 60 limits per Mac.}
+\label{tab:shortcut}
+\begin{tabular}{llcccc}
+\toprule
+Mac & Task & Probe v2 & One measured factor & Bandwidth factor & Reference times \\
+\midrule
+M5 Pro 16c & MATH-500 & 0\% [2.6] & 3\% [4.2] & 2\% [2.6] & 12\% [9.5] \\
+M5 Pro 16c & GPQA & 0\% [1.3] & 10\% [4.4] & 5\% [2.5] & 12\% [4.5] \\
+M4 Pro & MATH-500 & 2\% [10.1] & 18\% [20.3] & 12\% [16.1] & 28\% [25.9] \\
+M4 Pro & GPQA & 3\% [3.9] & 30\% [13.2] & 18\% [9.3] & 42\% [17.5] \\
+M2 8GB & MATH-500 & 0\% [12.7] & 3\% [4.0] & 0\% [4.0] & 83\% [62.6] \\
+M2 8GB & GPQA & 5\% [7.2] & 28\% [11.5] & 25\% [11.2] & 92\% [32.1] \\
+M1 8GB & MATH-500 & 0\% [10.5] & 2\% [1.3] & 0\% [4.6] & 80\% [59.7] \\
+M1 8GB & GPQA & 5\% [6.7] & 27\% [10.0] & 20\% [9.7] & 92\% [31.9] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Memory, not speed, decides what is feasible on 8\,GB machines. Under our memory rule (estimated peak at most 55\% of RAM), every top-end voting configuration is excluded there: Qwen3-4B with four samples fits only up to about 2.6K tokens of reasoning, and the 8B model not at all.
+
+\section{Discussion}
+
+\paragraph{What changes on a personal device, and what does not.} The clock changes. The weight read dominates each step, parallel samples are cheap, and a server cost model mispredicts time by tens of percent. The best model size also falls, from the 14B threshold reported for serving to 4B--8B on our laptop. The ranking of strategies largely survives: for Qwen3, a larger model and longer reasoning are better uses of time than voting. Cheap samples become valuable when paired with a verifier, which points to cheap on-device verification, rather than on-device voting, as the lever worth studying.
+
+\paragraph{A practical rule.} Measure the machine (two minutes). Spend time first on longer reasoning and a larger model. Add parallel samples only when larger or longer options are exhausted or do not fit in memory, or when answers can be checked. Size plans with predicted, not assumed, time.
+
+\paragraph{Limitations.} All machines are Apple Silicon running MLX; other runtimes and GPUs are untested. Models are at most 14B parameters, the 14B and quantized runs cover only 30 hard problems, and the benchmarks are mathematics and science. Validation covers four volunteer machines, one of them in-sample for version~2. The probe is conservative on 8\,GB machines and leaves accuracy unused there. AIME has 60 problems, so planner estimates on it are noisy. The end-to-end test used 20 problems and three configurations per machine, and per-problem times vary by about 22\%. Accuracy estimates come from the reference machine and assume that the same weights give the same accuracy everywhere; the held-out runs support this only within wide intervals. We did not study sparse attention, which Kinetics also recommends.
+
+\paragraph{Next steps.} A prospective test of a refined probe on many volunteer machines, locked before collection; a probe term for long-context attention cost, which drives the 8\,GB errors; and cheap on-device verifiers that turn cheap samples into accuracy.
+
+\section{Conclusion}
+
+Test-time scaling plans built for servers misjudge time on personal devices, as the authors of Kinetics anticipated. A three-term cost model, moved to new machines by a two-minute probe, predicts decoding speed on unseen Macs within 7.5--18.8\%. In a pre-registered end-to-end test it predicted mean solving times within 1.5\%, keeping plans within their limits where server-style plans overran them by 44--49\%.
+
+\section*{Reproducibility}
+All raw logs (timing, generations, grades, probes and end-to-end runs), the pre-registration files with timestamps and fingerprints, the device kit and \texttt{reproduce\_all.py}, which regenerates every number and figure in about three minutes on a laptop CPU, are available at \texttt{[repository URL]}. GPQA questions are not redistributed, at the dataset authors' request.
+
+\section*{Acknowledgments}
+We thank Parth \textit{[surname]}, Omkar \textit{[surname]}, Aditi \textit{[surname]} and Vaibhav \textit{[surname]}, who ran the device kit, and Vedant \textit{[surname]} and \textit{[full name of Vaibhav's friend]}, who lent their laptops.
+
+\paragraph{Use of AI assistance.} The author used Claude (Anthropic) for help with study design, analysis code, literature search, and drafting and editing the text. The author ran all experiments, coordinated the volunteer runs, checked all code, results and references, and takes full responsibility for the content.
+
+\begin{thebibliography}{99}\small
+
+\bibitem[Althoubi(2026)]{althoubi2026concentrates}
+A.~Althoubi.
+\newblock Reasoning concentrates errors, and self-consistency never notices.
+\newblock \emph{arXiv:2609.32035}, 2026.
+
+\bibitem[Bahuguna(2026)]{bahuguna2026backfires}
+U.~Bahuguna.
+\newblock When self-consistency backfires: Majority vote hurts the majority of hard science problems for small {LLMs}.
+\newblock COLM Workshop on Efficient Reasoning, 2026. \emph{arXiv:2608.11403}.
+
+\bibitem[Bondarenko et~al.(2026)]{bondarenko2026edge}
+Y.~Bondarenko, T.~Hehn, R.~Hesselink, R.~Lepert, F.~V. Massoli, E.~Mironov, L.~Mirvakhabova, T.~Orekondy, S.~Stasis, et~al.
+\newblock Efficient reasoning on the edge.
+\newblock \emph{arXiv:2603.16867}, 2026.
+
+\bibitem[Brown et~al.(2024)]{brown2024monkeys}
+B.~Brown, J.~Juravsky, R.~Ehrlich, R.~Clark, Q.~V. Le, C.~R\'e, and A.~Mirhoseini.
+\newblock Large language monkeys: Scaling inference compute with repeated sampling.
+\newblock \emph{arXiv:2407.21787}, 2024.
+
+\bibitem[Chen et~al.(2026)]{chen2026fasttts}
+H.~M. Chen, Z.~Mo, G.~Lu, S.~Liang, L.~Ma, W.~Luk, and H.~Fan.
+\newblock {FastTTS}: Accelerating test-time scaling for edge {LLM} reasoning.
+\newblock In \emph{ASPLOS}, 2026. \emph{arXiv:2509.00195}.
+
+\bibitem[DeepSeek-AI(2025)]{deepseekr1}
+DeepSeek-AI.
+\newblock {DeepSeek-R1}: Incentivizing reasoning capability in {LLMs} via reinforcement learning.
+\newblock \emph{arXiv:2501.12948}, 2025.
+
+\bibitem[Geimer et~al.(2026)]{geimer2026zeroshot}
+A.~Geimer, B.~Fiz, and D.~Stripelis.
+\newblock Local zero-shot latency prediction for low-end {GPUs}.
+\newblock \emph{arXiv:2611.02811}, 2026.
+
+\bibitem[Hannun et~al.(2023)]{mlx2023}
+A.~Hannun, J.~Digani, A.~Katharopoulos, and R.~Collobert.
+\newblock {MLX}: Efficient and flexible machine learning on {Apple} silicon.
+\newblock \url{https://github.com/ml-explore/mlx}, 2023.
+
+\bibitem[Hao et~al.(2026)]{hao2025npu}
+Z.~Hao, J.~Wei, T.~Wang, M.~Huang, H.~Jiang, S.~Jiang, T.~Cao, and J.~Ren.
+\newblock Scaling {LLM} test-time compute with mobile {NPU} on smartphones.
+\newblock In \emph{EuroSys}, 2026. \emph{arXiv:2509.23324}.
+
+\bibitem[Hendrycks et~al.(2021)]{hendrycks2021math}
+D.~Hendrycks, C.~Burns, S.~Kadavath, A.~Arora, S.~Basart, E.~Tang, D.~Song, and J.~Steinhardt.
+\newblock Measuring mathematical problem solving with the {MATH} dataset.
+\newblock In \emph{NeurIPS Datasets and Benchmarks}, 2021.
+
+\bibitem[Huang et~al.(2025)]{huang2025latency}
+J.~Y. Huang, M.~Damani, Y.~El-Kurdi, R.~Astudillo, and W.~Sun.
+\newblock Latency and token-aware test-time compute.
+\newblock \emph{arXiv:2509.09864}, 2025.
+
+\bibitem[Huang et~al.(2026)]{huang2026uniscale}
+K.~Huang, X.~Wang, M.~Kong, Z.~Shi, Y.~Hou, H.~Xu, Z.~Dai, M.~Yu, and Q.~Shi.
+\newblock {UniScale}: Adaptive unified inference scaling via online joint optimization of model routing and test-time scaling.
+\newblock In \emph{ICML}, 2026. \emph{arXiv:2605.30898}.
+
+\bibitem[Imai et~al.(2024)]{imai2024predicting}
+S.~Imai, R.~Nakazawa, M.~Amaral, S.~Choochotkaew, and T.~Chiba.
+\newblock Predicting {LLM} inference latency: A roofline-driven {ML} method.
+\newblock NeurIPS Workshop on Machine Learning for Systems, 2024.
+
+\bibitem[Kolawole et~al.(2026)]{kolawole2026iteration}
+S.~Kolawole, P.~Jim, O.~M. Busoye, and V.~Smith.
+\newblock Intelligence per iteration: Auditing the inference cost of looped models on edge devices.
+\newblock \emph{arXiv:2611.39471}, 2026.
+
+\bibitem[Kubwimana and Huang(2025)]{kubwimana2025edgereasoning}
+B.~Kubwimana and Q.~Huang.
+\newblock {EdgeReasoning}: Characterizing reasoning {LLM} deployment on edge {GPUs}.
+\newblock \emph{arXiv:2511.01866}, 2025.
+
+\bibitem[Lightman et~al.(2023)]{lightman2023verify}
+H.~Lightman, V.~Kosaraju, Y.~Burda, H.~Edwards, B.~Baker, T.~Lee, J.~Leike, J.~Schulman, I.~Sutskever, and K.~Cobbe.
+\newblock Let's verify step by step.
+\newblock \emph{arXiv:2305.20050}, 2023.
+
+\bibitem[Muennighoff et~al.(2025)]{muennighoff2025s1}
+N.~Muennighoff, Z.~Yang, W.~Shi, X.~L. Li, L.~Fei-Fei, H.~Hajishirzi, L.~Zettlemoyer, P.~Liang, E.~Cand\`es, and T.~Hashimoto.
+\newblock s1: Simple test-time scaling.
+\newblock \emph{arXiv:2501.19393}, 2025.
+
+\bibitem[Nosek et~al.(2018)]{nosek2018preregistration}
+B.~A. Nosek, C.~R. Ebersole, A.~C. DeHaven, and D.~T. Mellor.
+\newblock The preregistration revolution.
+\newblock \emph{PNAS}, 115(11):2600--2606, 2018.
+
+\bibitem[Qwen Team(2025)]{qwen3}
+Qwen Team.
+\newblock {Qwen3} technical report.
+\newblock \emph{arXiv:2505.09388}, 2025.
+
+\bibitem[Rein et~al.(2023)]{rein2023gpqa}
+D.~Rein, B.~L. Hou, A.~C. Stickland, J.~Petty, R.~Y. Pang, J.~Dirani, J.~Michael, and S.~R. Bowman.
+\newblock {GPQA}: A graduate-level {Google}-proof {Q\&A} benchmark.
+\newblock \emph{arXiv:2311.12022}, 2023.
+
+\bibitem[Saad-Falcon et~al.(2026)]{saadfalcon2025ipw}
+J.~Saad-Falcon, A.~Narayan, H.~O. Akengin, J.~W. Griffin, H.~Shandilya, A.~G. Lafuente, M.~Goel, R.~Joseph, S.~Natarajan, E.~K. Guha, S.~Zhu, B.~Athiwaratkun, J.~Hennessy, A.~Mirhoseini, and C.~R\'e.
+\newblock Intelligence per watt: Measuring intelligence efficiency of local {AI}.
+\newblock In \emph{NeurIPS}, 2026. \emph{arXiv:2511.07885}.
+
+\bibitem[Sadhukhan et~al.(2025)]{sadhukhan2025kinetics}
+R.~Sadhukhan, Z.~Chen, H.~Zheng, Y.~Zhou, E.~Strubell, and B.~Chen.
+\newblock Kinetics: Rethinking test-time scaling laws.
+\newblock In \emph{NeurIPS}, 2025. \emph{arXiv:2506.05333}.
+
+\bibitem[Snell et~al.(2024)]{snell2024scaling}
+C.~Snell, J.~Lee, K.~Xu, and A.~Kumar.
+\newblock Scaling {LLM} test-time compute optimally can be more effective than scaling model parameters.
+\newblock \emph{arXiv:2408.03314}, 2024.
+
+\bibitem[Tran and Do(2026)]{tran2026reglut}
+B.~Q. Tran and C.~D. Do.
+\newblock {RegLUT}: Register-blocked lookup for batched ternary {LLM} inference on edge {CPUs}.
+\newblock \emph{arXiv:2612.08817}, 2026.
+
+\bibitem[Tu et~al.(2026)]{tu2026transferable}
+X.~Tu, V.~K. Mishra, V.~R. Dasari, A.~G. Bourgeois, and H.~Wang.
+\newblock Transferable latency prediction for fast {LLM} screening on heterogeneous edge devices.
+\newblock \emph{arXiv:2607.21602}, 2026.
+
+\bibitem[Wang et~al.(2023)]{wang2023selfconsistency}
+X.~Wang, J.~Wei, D.~Schuurmans, Q.~Le, E.~Chi, S.~Narang, A.~Chowdhery, and D.~Zhou.
+\newblock Self-consistency improves chain of thought reasoning in language models.
+\newblock In \emph{ICLR}, 2023.
+
+\bibitem[Wang et~al.(2025)]{wang2025latency}
+Z.~Wang, T.~Zhang, H.~Bai, L.~Hou, X.~Yu, W.~Liu, S.~Xiang, and L.~Zhu.
+\newblock Faster and better {LLMs} via latency-aware test-time scaling.
+\newblock In \emph{Findings of EMNLP}, 2025. \emph{arXiv:2505.19634}.
+
+\bibitem[Waschkowski et~al.(2026)]{waschkowski2026basert}
+F.~Waschkowski, P.~Rathnayaka, and L.~Wesemann.
+\newblock {BaseRT}: Advancing best-in-class {LLM} inference with {Apple} {M5} neural accelerators.
+\newblock \emph{arXiv:2607.19438}, 2026.
+
+\bibitem[Williams et~al.(2009)]{williams2009roofline}
+S.~Williams, A.~Waterman, and D.~Patterson.
+\newblock Roofline: An insightful visual performance model for multicore architectures.
+\newblock \emph{Communications of the ACM}, 52(4):65--76, 2009.
+
+\bibitem[Wu et~al.(2024)]{wu2024inference}
+Y.~Wu, Z.~Sun, S.~Li, S.~Welleck, and Y.~Yang.
+\newblock Inference scaling laws: An empirical analysis of compute-optimal inference for problem-solving with language models.
+\newblock \emph{arXiv:2408.00724}, 2024.
+
+\bibitem[Xia et~al.(2026)]{xia2026survey}
+S.~Xia, Y.~Qin, X.~Li, Y.~Ma, R.-Z. Fan, S.~Chern, H.~Zou, F.~Zhou, X.~Hu, J.~Jin, Y.~He, Y.~Ye, Y.~Liu, and P.~Liu.
+\newblock A survey of test time scaling for reasoning.
+\newblock \emph{TMLR}, 2026. \emph{arXiv:2504.13828}.
+
+\bibitem[Yang et~al.(2026)]{yang2026schurts}
+W.~Yang, L.~Li, J.~Zhang, and D.~Wojtczak.
+\newblock When self-consistency hurts: The hidden cost of majority voting in small language models.
+\newblock \emph{arXiv:2611.11201}, 2026.
+
+\bibitem[Yao et~al.(2026)]{yao2026kernelsight}
+X.~Yao, T.~Kim, H.~Pei, X.~Liu, K.~Ulrich, L.~Lausen, A.~Khetan, X.~Song, G.~Karypis, and M.~Herbordt.
+\newblock {KernelSight-LM}: A kernel-level {LLM} inference simulator.
+\newblock \emph{arXiv:2606.28565}, 2026.
+
+\bibitem[Yemets et~al.(2026)]{yemets2026apple}
+K.~Yemets, A.~Yaroshevych, V.~Muryn, O.~Khomenko, P.~Kryven, M.~Kmet, M.~Shamrai, and M.~Hirna.
+\newblock Evaluating the applicability of {LLM} inference optimizations on {Apple} silicon.
+\newblock \emph{arXiv:2610.31479}, 2026.
+\end{thebibliography}
+
+
+\appendix
+\section{Additional tables}
+\label{app:tables}
+
+\begin{table}[!ht]
+\centering\small
+\caption{Devices and probe measurements. Bandwidth: median fp16 reduction; TFLOPS: dense fp16 matrix multiply; per-sample 4-bit cost ratio: $(q_8-q_1)/(q_8-q_1)_\text{ref}$. Settings: speed-test points used for evaluation.}
+\begin{tabular}{lccccc}
+\toprule
+Mac & Memory & Bandwidth (GB/s) & TFLOPS & 4-bit per-sample ratio & Settings \\
+\midrule
+M5 Pro, 20-core GPU (reference) & 48\,GB & 289.1 & 30.34 & 1.00 & -- \\
+M5 Pro, 16-core GPU & 24\,GB & 276.2 & 24.69 & 1.33 & 34 \\
+M4 Pro, 20-core GPU & 24\,GB & 254.7 & 7.53 & 1.64 & 34 \\
+M2, 10-core GPU & 8\,GB & 89.1 & 3.36 & 7.10 & 16 \\
+M1, 7-core GPU & 8\,GB & 53.8 & 2.11 & 9.52 & 16 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+\centering\small
+\caption{Cross-device mean absolute error of per-step time. Same-speed baseline: reference coefficients unchanged. Roofline: (weights + attention cache)/measured bandwidth.}
+\begin{tabular}{lccccc}
+\toprule
+Mac (status) & v1 & v2 & v2b & Same speed & Roofline \\
+\midrule
+M1 8GB (v1 locked; v2 in-sample) & 24.8\% & 17.6\% & 15.4\% & 84.3\% & 35.0\% \\
+M5 Pro 16c (v2 locked) & 6.6\% & 7.5\% & 6.3\% & 6.2\% & 25.7\% \\
+M4 Pro (v2 locked) & 50.7\% & 7.7\% & 7.9\% & 18.3\% & 30.6\% \\
+M2 8GB (v2 locked) & 24.5\% & 18.8\% & 15.6\% & 76.0\% & 40.5\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+\centering\small
+\caption{Hard-100 MATH (level 5), 8K budget, reference M5 Pro: one sample, majority vote and coverage over 8 samples. Rows marked $^\dagger$ cover 30 problems; the others 100.}
+\begin{tabular}{lccc}
+\toprule
+Model & 1 sample & maj@8 & cov@8 \\
+\midrule
+Qwen3-0.6B$^\dagger$ & 20 & 23 & 37 \\
+Qwen3-1.7B & 61 & 67 & 79 \\
+Qwen3-4B & 83 & 85 & 89 \\
+Qwen3-8B & 83 & 86 & 91 \\
+Qwen3-14B$^\dagger$ & 82 & 85 & 93 \\
+R1-Distill-1.5B & 61 & 71 & 84 \\
+R1-Distill-7B & 79 & 83 & 93 \\
+R1-Distill-14B$^\dagger$ & 77 & 83 & 93 \\
+Qwen3-4B, 3-bit$^\dagger$ & 42 & 47 & 57 \\
+Qwen3-4B, 6-bit$^\dagger$ & 79 & 83 & 90 \\
+Qwen3-4B, 8-bit$^\dagger$ & 81 & 83 & 97 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
+

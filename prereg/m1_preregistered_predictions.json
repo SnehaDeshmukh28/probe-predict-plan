@@ -1,0 +1,103 @@
+{
+ "made_at": "2026-10-17 19:25 IST, before seeing M1 timings",
+ "bw_ratio": 5.373605947955391,
+ "tf_ratio": 14.37914691943128,
+ "predictions": [
+  {
+   "model": "1.7B",
+   "context_tokens": 1024,
+   "batch": 1,
+   "predicted_ms": 32.55
+  },
+  {
+   "model": "1.7B",
+   "context_tokens": 1024,
+   "batch": 2,
+   "predicted_ms": 48.52
+  },
+  {
+   "model": "1.7B",
+   "context_tokens": 1024,
+   "batch": 4,
+   "predicted_ms": 80.46
+  },
+  {
+   "model": "1.7B",
+   "context_tokens": 1024,
+   "batch": 8,
+   "predicted_ms": 144.33
+  },
+  {
+   "model": "1.7B",
+   "context_tokens": 4096,
+   "batch": 1,
+   "predicted_ms": 39.86
+  },
+  {
+   "model": "1.7B",
+   "context_tokens": 4096,
+   "batch": 2,
+   "predicted_ms": 63.13
+  },
+  {
+   "model": "1.7B",
+   "context_tokens": 4096,
+   "batch": 4,
+   "predicted_ms": 109.68
+  },
+  {
+   "model": "1.7B",
+   "context_tokens": 8192,
+   "batch": 1,
+   "predicted_ms": 49.6
+  },
+  {
+   "model": "1.7B",
+   "context_tokens": 8192,
+   "batch": 2,
+   "predicted_ms": 82.62
+  },
+  {
+   "model": "4B",
+   "context_tokens": 1024,
+   "batch": 1,
+   "predicted_ms": 62.71
+  },
+  {
+   "model": "4B",
+   "context_tokens": 1024,
+   "batch": 2,
+   "predicted_ms": 85.88
+  },
+  {
+   "model": "4B",
+   "context_tokens": 1024,
+   "batch": 4,
+   "predicted_ms": 132.21
+  },
+  {
+   "model": "4B",
+   "context_tokens": 1024,
+   "batch": 8,
+   "predicted_ms": 224.88
+  },
+  {
+   "model": "4B",
+   "context_tokens": 4096,
+   "batch": 1,
+   "predicted_ms": 73.63
+  },
+  {
+   "model": "4B",
+   "context_tokens": 4096,
+   "batch": 2,
+   "predicted_ms": 107.72
+  },
+  {
+   "model": "4B",
+   "context_tokens": 8192,
+   "batch": 1,
+   "predicted_ms": 88.19
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+
+===== M2 =====
+config        n  real_total_s [95%CI]   real_decode_s  pred_s(locked)  err   per-problem pred err | acc [95%CI]  est_acc(M5)
+1.7B 2K x1  20    40.7 [ 38.2- 43.7]     35.1       40.9    +0.4%    22.8%   | 0.40 [0.20-0.60]  0.376
+      forced: 20  peak GB max: 1.4  max total s: 58.738
+  4B 2K x1  20    89.1 [ 83.0- 96.3]     75.3       87.8    -1.5%    24.0%   | 0.60 [0.40-0.80]  0.571
+      forced: 20  peak GB max: 2.77  max total s: 138.454
+  4B 4K x1  20   172.7 [148.7-197.9]    153.9      174.4    +1.0%    21.4%   | 0.70 [0.50-0.90]  0.709
+      forced: 14  peak GB max: 3.16  max total s: 295.848
+  4B 8K x1   5   252.0 [162.8-341.2]    232.1      296.8   +17.8%    28.8%   | 0.80 [0.40-1.00]  0.826
+      forced: 2  peak GB max: 3.88  max total s: 374.064
+
+===== M4Pro =====
+config        n  real_total_s [95%CI]   real_decode_s  pred_s(locked)  err   per-problem pred err | acc [95%CI]  est_acc(M5)
+1.7B 2K x1  20    13.8 [ 13.6- 14.0]     12.4        nan     n/a     1.1%   | 0.35 [0.15-0.55]  0.376
+      forced: 19  peak GB max: 1.44  max total s: 15.228
+  4B 2K x1  20    29.2 [ 29.0- 29.4]     25.7        nan     n/a     8.7%   | 0.70 [0.50-0.90]  0.571
+      forced: 20  peak GB max: 2.82  max total s: 29.932
+  4B 4K x1  20    55.3 [ 50.2- 60.1]     50.7        nan     n/a     7.3%   | 0.70 [0.50-0.90]  0.709
+      forced: 14  peak GB max: 3.24  max total s: 63.477
+  4B 8K x1   5    97.6 [ 64.1-130.9]     91.9        nan     n/a     5.8%   | 0.80 [0.40-1.00]  0.826
+      forced: 2  peak GB max: 3.9  max total s: 141.997
