@@ -1,5 +1,5 @@
 """Recheck of Task 1 with each Mac's OWN measured speed data as ground truth."""
-import itertools, json, pickle
+import itertools, json, pickle, sys
 import numpy as np
 from analyze import fit_cost_model, read_jsonl, predict_ms
 from analyze_v3 import calibrate
@@ -9,6 +9,10 @@ from analyze_devices import build_table, DEV, scales, fits, calib, W, KVB
 FILES = {"M5 Pro 16c": "m5pro_16c.json", "M4 Pro": "m4pro_20c.json",
          "M2 8GB": "m2_8gb.json", "M1 8GB": "m1_8gb_averaged.json"}
 ref_probe = json.load(open("devices/reference_probe.json"))["probe"]
+
+# The two excluded 8 GB settings: 4B at 8K x1 (synthetic memory cliff, absent in real generation, see
+# prereg/RESULTS_e2e.md H4) and 1.7B at 4K x4 (anomalous on the M1: 139 ms vs 49 ms at 4K x2).
+M2_CLIFF_ONLY = "--m2-cliff-only" in sys.argv
 
 def own_fit(rows):
     X = np.array([[1, r["batch"], r["batch"] * r["context_tokens"] / 1000] for r in rows]); y = np.array([r["ms_per_step"] for r in rows])
@@ -37,6 +41,8 @@ def main():
             d = json.load(open("devices/" + fn)); ram = d["device"]["memory_gb"]
             have = {m for m in models if sum(r["model"] == m for r in d["timing"]) >= 6}
             EXC = {("4B", 8192, 1), ("1.7B", 4096, 4)} if "8GB" in dn else set()
+            if M2_CLIFF_ONLY and dn == "M2 8GB":   # sensitivity check: on the M2 only the 4B 8K point shows the cliff
+                EXC = {("4B", 8192, 1)}
             truth = times_with(T, {m: own_fit([r for r in d["timing"] if r["model"] == m and (r["model"], r["context_tokens"], r["batch"]) not in EXC]) for m in have})
             sa, sc = scales(d["probe"])
             probe_t = times_with(T, {m: np.array([fits[m][0] * sa, fits[m][1] * sc, fits[m][2] * sa]) for m in have})

@@ -17,6 +17,7 @@ STEPS = [
     ("End-to-end planner test (M2 pre-registered, M4 Pro)", "analyze_e2e.py"),
     ("Device tables for Task 1", "analyze_devices.py"),
     ("Task 1 recheck: device-aware vs shortcuts (synthetic cliff points excluded)", "recheck_task1_nocliff.py"),
+    ("Task 1 recheck: excluding only the 4B 8K cliff point on the M2", "recheck_task1_nocliff.py --m2-cliff-only"),
     ("Task 1 recheck: same with cliff points included", "recheck_task1.py"),
     ("Task 1 sanity checks", "recheck2.py"),
 ]
@@ -29,7 +30,8 @@ def main():
         print(f"== {title} ({cmd}) ...", flush=True)
         t0 = time.time()
         p = subprocess.run([sys.executable] + cmd.split(), capture_output=True, text=True)
-        log = os.path.join("outputs/logs", cmd.split()[0].replace(".py", ".log"))
+        name = cmd.split()[0].replace(".py", "") + ("_m2cliffonly" if "--m2-cliff-only" in cmd else "")
+        log = os.path.join("outputs/logs", name + ".log")
         open(log, "w").write(p.stdout + ("\n--- stderr ---\n" + p.stderr if p.returncode else ""))
         status = "ok" if p.returncode == 0 else f"FAILED (exit {p.returncode}), see {log}"
         print(f"   {status} in {time.time() - t0:.0f}s")
