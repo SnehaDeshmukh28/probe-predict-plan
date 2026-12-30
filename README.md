@@ -36,11 +36,11 @@ Requires Apple Silicon and `pip install mlx mlx-lm`.
 
 ## Citation
 
-    @article{deshmukh2027probe,
-      title  = {Probe, Predict, Plan: Hardware-Aware Test-Time Scaling on Personal Devices},
-      author = {Deshmukh, Sneha},
-      year   = {2027},
-      note   = {arXiv preprint (ID to be added)}
+    @article{deshmukh2026probe,
+      title   = {Probe, Predict, Plan: Hardware-Aware Test-Time Scaling on Personal Devices},
+      author  = {Deshmukh, Sneha},
+      year    = {2026},
+      journal = {arXiv preprint arXiv:2612.40754}
     }
 
 ## License
